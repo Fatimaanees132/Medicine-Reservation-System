@@ -1,6 +1,6 @@
-.vs/
-**/.vs/
 bin/
-**/bin/
 obj/
-**/obj/
+.vs/
+*.db
+*.db-shm
+*.db-wal

@@ -1,0 +1,385 @@
+
+@{
+    ViewData["Title"] = "How MediReserve Works | MediReserve";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>How MediReserve Works | MediReserve</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            --bs-primary-rgb: 20, 89, 90;
+            --bs-warning-rgb: 255, 107, 53;
+            background: #eef3f1;
+        }
+
+        .navbar .container {
+            position: relative;
+        }
+
+        .navbar .center-nav-links {
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar .nav-link:hover {
+            color: #14595a !important;
+        }
+
+        .navbar .user-actions {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin-left: auto;
+        }
+
+        @@media (min-width: 992px) {
+            .navbar .center-nav-links {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                white-space: nowrap;
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            .navbar .container {
+                flex-wrap: wrap;
+                gap: .5rem;
+            }
+
+            .navbar .navbar-collapse {
+                flex-basis: 100%;
+                padding-top: .75rem;
+            }
+
+            .navbar .center-nav-links {
+                position: static;
+                transform: none;
+                justify-content: center;
+                align-items: center;
+                flex-wrap: wrap;
+                width: 100%;
+                margin: .5rem auto;
+                white-space: normal;
+                gap: 1rem;
+            }
+
+            .navbar .user-actions {
+                justify-content: center;
+                margin: .5rem auto 0;
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bg-white bg-opacity-50 py-3">
+
+        <div class="container position-relative">
+
+            <!-- Logo -->
+            <a class="navbar-brand d-flex align-items-center gap-2 text-primary"
+               href="@ViewBag.DashboardUrl">
+
+                <i class="bi bi-heart-pulse-fill fs-1"></i>
+
+                <span class="fw-bold fs-5">
+                    MediReserve
+                </span>
+
+            </a>
+
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#nav"
+                    aria-controls="nav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <!-- Navigation and User Actions -->
+            <div class="collapse navbar-collapse" id="nav">
+
+                <!-- Center Navigation Links -->
+                <div class="navbar-nav mx-auto gap-lg-3 center-nav-links">
+
+                    <a class="nav-link text-dark"
+                       href="@Url.Action("About", "Home")">
+                        About
+                    </a>
+
+                    <a class="nav-link text-dark"
+                       href="@Url.Action("HowItWorks", "Home")">
+                        How It Works
+                    </a>
+
+                    <a class="nav-link text-dark"
+                       href="@Url.Action("Index", "Home")#contact">
+                        Contact
+                    </a>
+
+                </div>
+
+                <!-- Display Name and Logout -->
+                <div class="user-actions">
+
+                    <span class="fw-semibold text-primary">
+                        @ViewBag.DisplayName
+                    </span>
+
+                    <form action="@Url.Action("Logout", "Auth")" method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="btn bg-white border border-warning rounded-pill px-4">
+                            Logout
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container flex-grow-1 py-5">
+
+        <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-4 p-md-5">
+
+            <h1 class="display-5 fw-bold text-primary"
+                style="font-family:Georgia,serif">
+
+                How MediReserve Works
+
+            </h1>
+
+            <div class="row g-4 mt-2">
+
+                <!-- Step 1 -->
+                <div class="col-md-6">
+
+                    <div class="rounded-4 bg-light p-4 h-100">
+
+                        <h2 class="h5 fw-bold text-primary">
+                            1. Create an account and sign in
+                        </h2>
+
+                        <p class="mb-0">
+                            Choose the correct account type—Customer or Pharmacy—when registering or logging in.
+                            After authentication, MediReserve opens the dashboard for that role.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Step 2 -->
+                <div class="col-md-6">
+
+                    <div class="rounded-4 bg-light p-4 h-100">
+
+                        <h2 class="h5 fw-bold text-primary">
+                            2. Search available medicines
+                        </h2>
+
+                        <p class="mb-0">
+                            Customers can type part of a medicine name to find matching available listings.
+                            Results include the medicine, pharmacy, price and current stock quantity.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Step 3 -->
+                <div class="col-md-6">
+
+                    <div class="rounded-4 bg-light p-4 h-100">
+
+                        <h2 class="h5 fw-bold text-primary">
+                            3. Choose quantity and reserve
+                        </h2>
+
+                        <p class="mb-0">
+                            Select the required quantity from the available stock and press Reserve.
+                            The system checks stock before saving the request and deducts the reserved quantity.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Step 4 -->
+                <div class="col-md-6">
+
+                    <div class="rounded-4 bg-light p-4 h-100">
+
+                        <h2 class="h5 fw-bold text-primary">
+                            4. Pharmacy reviews the request
+                        </h2>
+
+                        <p class="mb-0">
+                            The pharmacy sees the customer's reservation details in its reservations screen.
+                            It can confirm the request when the medicine is ready for collection.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Step 5 -->
+                <div class="col-md-6">
+
+                    <div class="rounded-4 bg-light p-4 h-100">
+
+                        <h2 class="h5 fw-bold text-primary">
+                            5. Customer tracks the status
+                        </h2>
+
+                        <p class="mb-0">
+                            The customer dashboard separates active reservations from past reservations.
+                            A confirmed request appears as Ready, and the pharmacy can mark it Completed after collection.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Step 6 -->
+                <div class="col-md-6">
+
+                    <div class="rounded-4 bg-light p-4 h-100">
+
+                        <h2 class="h5 fw-bold text-primary">
+                            6. Automatic expiry and stock return
+                        </h2>
+
+                        <p class="mb-0">
+                            Pending and Ready reservations expire after 24 hours if they are not completed.
+                            When a reservation expires, its reserved quantity is restored to the pharmacy's stock.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <a href="@ViewBag.DashboardUrl"
+               class="btn rounded-pill text-white mt-4"
+               style="background:#14595a;border-color:#14595a">
+
+                Back to Dashboard
+
+            </a>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white mt-5 pt-5 pb-3">
+
+        <div class="container">
+
+            <div class="row g-4">
+
+                <div class="col-lg-5">
+
+                    <h5 class="fw-bold">
+                        <i class="bi bi-heart-pulse-fill me-2"></i>
+                        MediReserve
+                    </h5>
+
+                    <p class="text-white-50">
+                        A convenient platform for customers to find and reserve medicines
+                        and for pharmacies to manage medicine stock and reservation requests.
+                    </p>
+
+                </div>
+
+                <div class="col-6 col-lg-3">
+
+                    <h6 class="fw-bold">
+                        Explore
+                    </h6>
+
+                    <ul class="list-unstyled">
+
+                        <li>
+                            <a class="link-light link-opacity-75"
+                               href="@Url.Action("About", "Home")">
+                                About
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="link-light link-opacity-75"
+                               href="@Url.Action("HowItWorks", "Home")">
+                                How It Works
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <h6 class="fw-bold">
+                        Contact Us
+                    </h6>
+
+                    <p class="text-white-50 mb-1">
+                        support@medireserve.com
+                    </p>
+
+                    <p class="text-white-50 mb-0">
+                        Lahore, Pakistan
+                    </p>
+
+                </div>
+
+            </div>
+
+            <hr class="border-light opacity-25 mt-4">
+
+            <p class="text-center text-white-50 small mb-0">
+                © 2026 MediReserve. All rights reserved.
+            </p>
+
+        </div>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,581 @@
+
+@using System.Collections.Generic
+
+@model IReadOnlyList<MediReserve.Models.Medicine>
+
+@{
+    ViewData["Title"] = "Manage Medicines | MediReserve";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage Medicines | MediReserve</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        .navbar .container {
+            position: relative;
+        }
+
+        .navbar .center-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        @@media (min-width: 992px) {
+            .navbar .center-nav-links {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                white-space: nowrap;
+            }
+
+            .navbar .user-actions {
+                margin-left: auto;
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            .navbar .navbar-collapse {
+                padding-top: 1rem;
+            }
+
+            .navbar .center-nav-links {
+                position: static;
+                transform: none;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: .5rem;
+                margin: .5rem auto 1rem;
+            }
+
+            .navbar .user-actions {
+                justify-content: center;
+                padding-bottom: .5rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100"
+      style="--bs-primary-rgb:20,89,90;--bs-warning-rgb:255,107,53;background:#eef3f1">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bg-white bg-opacity-50 py-3">
+        <div class="container position-relative">
+
+            <div class="navbar-brand d-flex align-items-center gap-2 mb-0">
+                <a class="d-flex align-items-center gap-2 text-primary text-decoration-none"
+                   href="@Url.Action("Index", "Pharmacy")">
+                    <i class="bi bi-heart-pulse-fill fs-1"></i>
+                    <span class="fw-bold fs-5" style="font-family:Georgia,serif">
+                        MediReserve
+                    </span>
+                </a>
+
+                <small class="fs-6 text-primary" style="font-size:.65rem!important">
+                    Find · Compare · Reserve
+                </small>
+            </div>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#pharmacyNavbar"
+                    aria-controls="pharmacyNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="pharmacyNavbar">
+
+                <div class="center-nav-links">
+                    <a class="nav-link text-dark"
+                       href="@Url.Action("About", "Home")">
+                        About
+                    </a>
+
+                    <a class="nav-link text-dark"
+                       href="@Url.Action("HowItWorks", "Home")">
+                        How It Works
+                    </a>
+
+                    <a class="nav-link text-dark"
+                       href="@Url.Action("Index", "Home")#contact">
+                        Contact
+                    </a>
+                </div>
+
+                <div class="user-actions d-flex align-items-center gap-2">
+                    <span class="fw-semibold text-primary">
+                        @ViewBag.DisplayName
+                    </span>
+
+                    <form action="@Url.Action("Logout", "Auth")" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="btn bg-white border border-warning rounded-pill px-4">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container flex-grow-1 py-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 class="h2 fw-bold text-primary mb-1"
+                    style="font-family:Georgia,serif">
+                    My Medicines
+                </h1>
+
+                <p class="mb-0">
+                    Add new stock or update and remove your listed medicines.
+                </p>
+            </div>
+
+            <a href="@Url.Action("Index", "Pharmacy")"
+               class="btn rounded-pill text-white"
+               style="background:#14595a;border-color:#14595a">
+                Back to Dashboard
+            </a>
+        </div>
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Message"]
+            </div>
+        }
+
+        <!-- Add Medicine -->
+        <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-3 mb-4">
+
+            <h2 class="h5 fw-bold text-primary">
+                Add Medicine
+            </h2>
+
+            <form id="addMedicineForm"
+                  action="@Url.Action("AddAjax", "Pharmacy")"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="row g-2 align-items-end">
+
+                    <div class="col-md-5">
+                        <label class="form-label" for="medicineName">
+                            Medicine name
+                        </label>
+
+                        <input id="medicineName"
+                               name="Name"
+                               class="form-control"
+                               placeholder="Medicine name"
+                               required>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="medicinePrice">
+                            Price (Rs.)
+                        </label>
+
+                        <input id="medicinePrice"
+                               name="Price"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               class="form-control"
+                               placeholder="Price"
+                               required>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label" for="medicineQuantity">
+                            Quantity
+                        </label>
+
+                        <input id="medicineQuantity"
+                               name="Quantity"
+                               type="number"
+                               min="0"
+                               class="form-control"
+                               placeholder="Quantity"
+                               required>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit"
+                                class="btn bg-warning text-white rounded-pill w-100 position-relative"
+                                style="z-index:10;min-height:42px;pointer-events:auto;cursor:pointer">
+                            Add to Stock
+                        </button>
+                    </div>
+
+                </div>
+
+                <div id="addMedicineFeedback"
+                     class="small mt-2"
+                     aria-live="polite">
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Listed Medicines -->
+        <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-3">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+                <h2 class="h5 fw-bold text-primary mb-0">
+                    Listed Medicines
+                </h2>
+
+                <input id="medicineListSearch"
+                       class="form-control"
+                       style="max-width:320px"
+                       placeholder="Search my medicines..."
+                       value="@ViewBag.SearchQuery">
+
+            </div>
+
+            @if (ViewBag.LowStockOnly == true)
+            {
+                <div class="alert alert-info py-2">
+                    Showing medicines with quantity below 5.
+                    <a href="@Url.Action("Medicines", "Pharmacy")">
+                        Show all medicines
+                    </a>
+                </div>
+            }
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Price</th>
+                            <th>Available Quantity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="medicineRows">
+
+                        @if (Model.Count == 0)
+                        {
+                            <tr id="emptyMedicinesRow">
+                                <td colspan="4" class="text-center text-muted">
+                                    No medicines listed yet.
+                                </td>
+                            </tr>
+                        }
+
+                        @foreach (var medicine in Model)
+                        {
+                            <tr id="medicine-@medicine.Id">
+
+                                <td>
+                                    <a class="text-decoration-none fw-semibold text-primary"
+                                       href="#medicine-@medicine.Id">
+                                        @medicine.Name
+                                    </a>
+                                </td>
+
+                                <td>
+                                    Rs. @medicine.Price
+                                </td>
+
+                                <td>
+                                    @medicine.Quantity
+                                </td>
+
+                                <td class="text-nowrap">
+
+                                    <a class="btn btn-sm text-white rounded-pill"
+                                       style="background:#14595a;border-color:#14595a"
+                                       href="@Url.Action("EditMedicine", "Pharmacy", new { id = medicine.Id })">
+                                        Edit
+                                    </a>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger rounded-pill delete-medicine"
+                                            data-id="@medicine.Id">
+                                        Remove
+                                    </button>
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="medicineActionFeedback"
+                 class="small"
+                 aria-live="polite">
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white mt-5 pt-5 pb-3">
+
+        <div class="container">
+
+            <div class="row g-4">
+
+                <div class="col-lg-5">
+                    <h5 class="fw-bold">
+                        <i class="bi bi-heart-pulse-fill me-2"></i>
+                        MediReserve
+                    </h5>
+
+                    <p class="text-white-50">
+                        A convenient platform for customers to find and reserve
+                        medicines and for pharmacies to manage medicine stock
+                        and reservation requests.
+                    </p>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <h6 class="fw-bold">
+                        Explore
+                    </h6>
+
+                    <ul class="list-unstyled">
+                        <li>
+                            <a class="link-light link-opacity-75"
+                               href="@Url.Action("About", "Home")">
+                                About
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="link-light link-opacity-75"
+                               href="@Url.Action("HowItWorks", "Home")">
+                                How It Works
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4">
+                    <h6 class="fw-bold">
+                        Contact Us
+                    </h6>
+
+                    <p class="text-white-50 mb-1">
+                        support@medireserve.com
+                    </p>
+
+                    <p class="text-white-50 mb-0">
+                        Lahore, Pakistan
+                    </p>
+                </div>
+
+            </div>
+
+            <hr class="border-light opacity-25 mt-4">
+
+            <p class="text-center text-white-50 small mb-0">
+                © 2026 MediReserve. All rights reserved.
+            </p>
+
+        </div>
+
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(function () {
+
+            const token = $('#addMedicineForm input[name="__RequestVerificationToken"]').val();
+
+            // Search medicines in the current list
+            $('#medicineListSearch').on('input', function () {
+
+                const q = $(this).val().toLowerCase();
+
+                $('#medicineRows tr').each(function () {
+                    $(this).toggle(
+                        $(this).text().toLowerCase().includes(q)
+                    );
+                });
+
+            });
+
+            // Add a newly created medicine row
+            function addMedicineRow(medicine) {
+
+                $('#emptyMedicinesRow').remove();
+
+                const row = $('<tr>')
+                    .attr('id', 'medicine-' + medicine.id);
+
+                row.append(
+                    $('<td>').text(medicine.name)
+                );
+
+                row.append(
+                    $('<td>').text('Rs. ' + medicine.price)
+                );
+
+                row.append(
+                    $('<td>').text(medicine.quantity)
+                );
+
+                const actions = $('<td>')
+                    .addClass('text-nowrap');
+
+                const editLink = $('<a>')
+                    .addClass('btn btn-sm text-white rounded-pill')
+                    .css({
+                        'background': '#14595a',
+                        'border-color': '#14595a'
+                    })
+                    .attr(
+                        'href',
+                        '@Url.Action("EditMedicine", "Pharmacy")' + '?id=' + medicine.id
+                    )
+                    .text('Edit');
+
+                const deleteButton = $('<button>')
+                    .attr('type', 'button')
+                    .addClass('btn btn-sm btn-outline-danger rounded-pill delete-medicine')
+                    .attr('data-id', medicine.id)
+                    .text('Remove');
+
+                actions.append(editLink).append(' ').append(deleteButton);
+
+                row.append(actions);
+
+                $('#medicineRows').append(row);
+            }
+
+            // Add medicine using AJAX
+            $('#addMedicineForm').on('submit', function (event) {
+
+                event.preventDefault();
+
+                const form = $(this);
+
+                $.ajax({
+
+                    url: form.attr('action'),
+                    method: 'POST',
+                    data: form.serialize(),
+
+                    success: function (response) {
+
+                        $('#addMedicineFeedback')
+                            .removeClass('text-danger')
+                            .addClass('text-success')
+                            .text(response.message);
+
+                        addMedicineRow(response.medicine);
+
+                        form[0].reset();
+                    },
+
+                    error: function (xhr) {
+
+                        $('#addMedicineFeedback')
+                            .removeClass('text-success')
+                            .addClass('text-danger')
+                            .text(
+                                xhr.responseJSON?.message ||
+                                'Could not add medicine. Please check the entered values.'
+                            );
+
+                    }
+
+                });
+
+            });
+
+            // Remove medicine using AJAX
+            $('#medicineRows').on('click', '.delete-medicine', function () {
+
+                const button = $(this);
+                const medicineId = button.data('id');
+
+                if (!confirm('Are you sure you want to remove this medicine?')) {
+                    return;
+                }
+
+                $.ajax({
+
+                    url: '@Url.Action("DeleteMedicine", "Pharmacy")',
+                    method: 'POST',
+
+                    data: {
+                        id: medicineId,
+                        __RequestVerificationToken: token
+                    },
+
+                    success: function (response) {
+
+                        $('#medicine-' + medicineId).remove();
+
+                        $('#medicineActionFeedback')
+                            .removeClass('text-danger')
+                            .addClass('text-success')
+                            .text(response.message);
+
+                        if ($('#medicineRows tr').length === 0) {
+
+                            $('#medicineRows').append(
+                                $('<tr id="emptyMedicinesRow"><td colspan="4" class="text-center text-muted">No medicines listed yet.</td></tr>')
+                            );
+
+                        }
+
+                    },
+
+                    error: function (xhr) {
+
+                        $('#medicineActionFeedback')
+                            .removeClass('text-success')
+                            .addClass('text-danger')
+                            .text(
+                                xhr.responseJSON?.message ||
+                                'Could not remove this medicine.'
+                            );
+
+                    }
+
+                });
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>

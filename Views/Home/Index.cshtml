@@ -1,3 +1,4 @@
+
 @{
     ViewData["Title"] = "Home | MediReserve";
     Layout = null;
@@ -7,119 +8,222 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Home | MediReserve</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        .navbar .container {
+            position: relative;
+        }
+
+        .center-nav-links {
+            white-space: nowrap;
+        }
+
+        @@media (min-width: 992px) {
+            .navbar .center-nav-links {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                margin: 0;
+            }
+
+            .navbar .navbar-collapse {
+                display: flex !important;
+                justify-content: flex-end;
+            }
+
+            .navbar .navbar-collapse > .navbar-nav {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            .navbar .navbar-brand {
+                flex-wrap: wrap;
+                max-width: calc(100% - 60px);
+            }
+
+            .navbar .center-nav-links {
+                position: static;
+                transform: none;
+                justify-content: center;
+                align-items: center;
+                margin: .5rem auto;
+                flex-wrap: wrap;
+                white-space: normal;
+                text-align: center;
+            }
+
+            .navbar .navbar-collapse > .d-flex {
+                justify-content: center;
+                flex-wrap: wrap;
+                padding-bottom: .5rem;
+            }
+
+            .navbar .navbar-collapse > .d-flex form {
+                margin: 0;
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            .navbar .navbar-brand {
+                gap: .35rem !important;
+            }
+
+            .navbar .navbar-brand small {
+                font-size: .6rem !important;
+            }
+
+            .navbar .navbar-brand .bi {
+                font-size: 1.8rem !important;
+            }
+
+            .navbar .navbar-brand span {
+                font-size: 1rem !important;
+            }
+
+            .navbar .navbar-toggler {
+                padding: .25rem .5rem;
+            }
+
+            .navbar .navbar-collapse > .d-flex {
+                gap: .5rem !important;
+            }
+        }
+    </style>
 </head>
 
 <body class="d-flex flex-column min-vh-100"
-      style="--bs-primary-rgb:20,89,90; --bs-warning-rgb:255,107,53; background:#eef3f1">
+      style="--bs-primary-rgb:20,89,90;--bs-warning-rgb:255,107,53;background:#eef3f1">
 
-  
     <nav class="navbar navbar-expand-lg bg-white bg-opacity-50 py-3">
-        <div class="container">
+        <div class="container position-relative">
 
-            <a class="navbar-brand d-flex align-items-center gap-2 text-primary"
-               href="@Url.Action("Index", "Home")">
+            <div class="navbar-brand d-flex align-items-center gap-2 mb-0">
+                <a class="d-flex align-items-center gap-2 text-primary text-decoration-none"
+                   href="@(User.Identity?.IsAuthenticated == true ? Url.Action("Index", "Home") : Url.Action("Login", "Auth"))">
+                    <i class="bi bi-heart-pulse-fill fs-1"></i>
+                    <span class="fw-bold fs-5" style="font-family:Georgia,serif">MediReserve</span>
+                </a>
 
-                <i class="bi bi-heart-pulse-fill fs-1"></i>
+                <small class="fs-6 text-primary" style="font-size:.65rem!important">
+                    Find · Compare · Reserve
+                </small>
+            </div>
 
-                <span class="lh-1">
-                    <span class="fw-bold fs-5 d-block" style="font-family:Georgia,serif">
-                        MediReserve
-                    </span>
-
-                    <small class="fs-6 text-primary" style="font-size:.65rem!important">
-                        Find · Compare · Reserve
-                    </small>
-                </span>
-            </a>
-            <img src="/images/hero-medicines" width="300" alt="Test">
-            <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#nav"
+                    aria-controls="nav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="nav">
 
-                <ul class="navbar-nav mx-auto gap-lg-3">
+                <ul class="navbar-nav mx-auto gap-lg-3 center-nav-links">
 
                     <li class="nav-item">
                         <a class="nav-link text-dark active"
-                           href="@Url.Action("Index", "Home")">
+                           href="@(User.Identity?.IsAuthenticated == true ? Url.Action("Index", "Home") : Url.Action("Login", "Auth"))">
                             Home
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link text-dark"
-                           href="@Url.Action("Index", "Home")#about">
+                           href="@(User.Identity?.IsAuthenticated == true ? Url.Action("About", "Home") : Url.Action("Login", "Auth"))">
                             About
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link text-dark"
-                           href="@Url.Action("Index", "Home")#how">
+                           href="@(User.Identity?.IsAuthenticated == true ? Url.Action("HowItWorks", "Home") : Url.Action("Login", "Auth"))">
                             How It Works
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link text-dark" href="#contact">
+                        <a class="nav-link text-dark"
+                           href="@(User.Identity?.IsAuthenticated == true ? "#contact" : Url.Action("Login", "Auth"))">
                             Contact
                         </a>
                     </li>
 
                 </ul>
 
-                <div class="d-flex gap-2">
+                <div class="d-flex align-items-center gap-2">
 
-                    <a href="@Url.Action("Login", "Auth")"
-                       class="btn bg-white border border-warning rounded-pill px-4">
-                        Login
-                    </a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="fw-semibold text-primary">@ViewBag.DisplayName</span>
 
-                    <a href="@Url.Action("Register", "Auth")"
-                       class="btn bg-warning text-white rounded-pill px-4">
-                        Sign Up
-                    </a>
+                        <form action="@Url.Action("Logout", "Auth")" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn bg-white border border-warning rounded-pill px-4">
+                                Logout
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Auth")"
+                           class="btn bg-white border border-warning rounded-pill px-4">
+                            Login
+                        </a>
+
+                        <a href="@Url.Action("Register", "Auth")"
+                           class="btn bg-warning text-white rounded-pill px-4">
+                            Sign Up
+                        </a>
+                    }
 
                 </div>
-
             </div>
         </div>
     </nav>
 
- 
     <main class="container flex-grow-1 pb-4">
 
-       
         <section class="row align-items-center py-4">
 
             <div class="col-lg-6">
 
                 <h1 class="display-4 fw-bold text-primary"
                     style="font-family:Georgia,serif">
-                    Medicine<br>
-                    Reservation System
+                    Medicine<br>Reservation System
                 </h1>
 
                 <p class="fs-5 my-3">
                     Find nearby pharmacies, compare prices, and reserve your medicines with ease.
                 </p>
 
-               
-                <form action="@Url.Action("Search", "Medicine")"
+                <form action="@(User.Identity?.IsAuthenticated == true ? Url.Action("Search", "Medicine") : Url.Action("Login", "Auth"))"
                       method="get"
                       class="d-flex align-items-center bg-white rounded-pill shadow p-2 ps-4"
                       style="max-width:520px">
 
-                    <input name="q"
+                    <input id="medicineSearch"
+                           name="q"
                            class="form-control border-0 shadow-none bg-transparent"
-                           placeholder="Search for medicine..."
-                           aria-label="Search for medicine">
+                           placeholder="@(User.Identity?.IsAuthenticated == true ? "Search for medicine..." : "Log in to search medicines")"
+                           aria-label="Search for medicine"
+                           autocomplete="off"
+                           readonly="@(User.Identity?.IsAuthenticated != true)"
+                           onclick="@(User.Identity?.IsAuthenticated == true ? "" : "window.location.href='" + Url.Action("Login", "Auth") + "'")">
 
                     <button class="btn bg-warning text-white rounded-circle px-3"
                             aria-label="Search">
@@ -128,11 +232,12 @@
 
                 </form>
 
+                <div id="ajaxSearchResults" class="mt-2"></div>
+
             </div>
 
             <div class="col-lg-6 text-center">
 
-                <!-- IMAGE LOCATION: Put your original pills image at wwwroot/images/pills.png -->
                 <img class="img-fluid"
                      style="max-height:340px"
                      src="@Url.Content("~/images/hero-medicines.png")"
@@ -143,65 +248,49 @@
 
         </section>
 
-     
         <section class="row g-3 my-2">
 
             <div class="col-6 col-lg-3">
                 <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-3 d-flex align-items-center gap-3 fw-semibold">
-
                     <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary p-2 fs-5">
                         <i class="bi bi-search-heart"></i>
                     </span>
-
                     Search Medicines
-
                 </div>
             </div>
 
             <div class="col-6 col-lg-3">
                 <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-3 d-flex align-items-center gap-3 fw-semibold">
-
                     <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary p-2 fs-5">
                         <i class="bi bi-currency-exchange"></i>
                     </span>
-
                     Compare Prices
-
                 </div>
             </div>
 
             <div class="col-6 col-lg-3">
                 <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-3 d-flex align-items-center gap-3 fw-semibold">
-
                     <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary p-2 fs-5">
                         <i class="bi bi-check-lg"></i>
                     </span>
-
                     Check Availability
-
                 </div>
             </div>
 
             <div class="col-6 col-lg-3">
                 <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-3 d-flex align-items-center gap-3 fw-semibold">
-
                     <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary p-2 fs-5">
                         <i class="bi bi-calendar-check"></i>
                     </span>
-
                     Reserve Instantly
-
                 </div>
             </div>
 
         </section>
 
-      
         <section class="row g-3 mt-1" id="how">
 
-            
             <div class="col-lg-6">
-
                 <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-4 d-flex align-items-center gap-3">
 
                     <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary p-4 fs-2">
@@ -209,24 +298,19 @@
                     </span>
 
                     <div>
-
-                        <h3 class="h5 fw-bold text-primary">
-                            Are you a Customer?
-                        </h3>
+                        <h3 class="h5 fw-bold text-primary">Are you a Customer?</h3>
 
                         <p class="small mb-3">
                             Search, compare and reserve medicines.
                         </p>
 
-                        <a href="@Url.Action("Index", "Customer")"
+                        <a href="@(User.Identity?.IsAuthenticated == true ? Url.Action("Index", "Customer") : Url.Action("Login", "Auth", new { role = "Customer" }))"
                            class="btn btn-sm bg-primary text-white rounded-pill px-3">
                             Go to Customer Portal
                             <i class="bi bi-arrow-right"></i>
                         </a>
-
                     </div>
 
-                    <!-- IMAGE LOCATION: Put your original customer image at wwwroot/images/customer.png -->
                     <img class="ms-auto d-none d-md-block"
                          width="130"
                          src="@Url.Content("~/images/customer-woman.png")"
@@ -236,9 +320,7 @@
                 </div>
             </div>
 
-            
             <div class="col-lg-6">
-
                 <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-4 d-flex align-items-center gap-3">
 
                     <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary p-4 fs-2">
@@ -246,24 +328,19 @@
                     </span>
 
                     <div>
-
-                        <h3 class="h5 fw-bold text-primary">
-                            Are you a Pharmacy?
-                        </h3>
+                        <h3 class="h5 fw-bold text-primary">Are you a Pharmacy?</h3>
 
                         <p class="small mb-3">
                             Manage your medicines and reservations.
                         </p>
 
-                        <a href="@Url.Action("Index", "Pharmacy")"
+                        <a href="@(User.Identity?.IsAuthenticated == true ? Url.Action("Index", "Pharmacy") : Url.Action("Login", "Auth", new { role = "Pharmacy" }))"
                            class="btn btn-sm bg-primary text-white rounded-pill px-3">
                             Go to Pharmacy Portal
                             <i class="bi bi-arrow-right"></i>
                         </a>
-
                     </div>
 
-                    <!-- IMAGE LOCATION: Put your original pharmacy image at wwwroot/images/pharmacy.png -->
                     <img class="ms-auto d-none d-md-block"
                          width="130"
                          src="@Url.Content("~/images/pharmacy-store.png")"
@@ -277,16 +354,13 @@
 
     </main>
 
-    
     <footer class="bg-primary text-white mt-5 pt-5 pb-3">
 
         <div class="container">
 
             <div class="row g-4">
 
-              
                 <div class="col-lg-4" id="about">
-
                     <h5 class="fw-bold d-flex align-items-center gap-2">
                         <i class="bi bi-heart-pulse-fill fs-3"></i>
                         MediReserve
@@ -296,71 +370,78 @@
                         MediReserve helps you find nearby pharmacies, compare medicine prices,
                         check availability and reserve what you need before you leave home.
                     </p>
-
                 </div>
 
-             
                 <div class="col-6 col-lg-2">
-
                     <h6 class="fw-bold">Quick Links</h6>
 
                     <ul class="list-unstyled">
-
                         <li>
                             <a class="link-light link-opacity-75"
-                               href="@Url.Action("Index", "Home")">
+                               href="@(User.Identity?.IsAuthenticated == true ? Url.Action("Index", "Home") : Url.Action("Login", "Auth"))">
                                 Home
                             </a>
                         </li>
 
-                        <li>
-                            <a class="link-light link-opacity-75"
-                               href="@Url.Action("Login", "Auth")">
-                                Login
-                            </a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <li>
+                                <a class="link-light link-opacity-75"
+                                   href="@Url.Action("Login", "Auth")">
+                                    Login
+                                </a>
+                            </li>
 
-                        <li>
-                            <a class="link-light link-opacity-75"
-                               href="@Url.Action("Register", "Auth")">
-                                Sign Up
-                            </a>
-                        </li>
+                            <li>
+                                <a class="link-light link-opacity-75"
+                                   href="@Url.Action("Register", "Auth")">
+                                    Sign Up
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li>
+                                <a class="link-light link-opacity-75"
+                                   href="@Url.Action("About", "Home")">
+                                    About
+                                </a>
+                            </li>
 
+                            <li>
+                                <a class="link-light link-opacity-75"
+                                   href="@Url.Action("HowItWorks", "Home")">
+                                    How It Works
+                                </a>
+                            </li>
+                        }
                     </ul>
                 </div>
 
-                
                 <div class="col-6 col-lg-2">
-
                     <h6 class="fw-bold">Portals</h6>
 
                     <ul class="list-unstyled">
-
                         <li>
                             <a class="link-light link-opacity-75"
-                               href="@Url.Action("Index", "Customer")">
+                               href="@(User.Identity?.IsAuthenticated == true ? Url.Action("Index", "Customer") : Url.Action("Login", "Auth"))">
                                 Customer Portal
                             </a>
                         </li>
 
                         <li>
                             <a class="link-light link-opacity-75"
-                               href="@Url.Action("Index", "Pharmacy")">
+                               href="@(User.Identity?.IsAuthenticated == true ? Url.Action("Index", "Pharmacy") : Url.Action("Login", "Auth"))">
                                 Pharmacy Portal
                             </a>
                         </li>
-
                     </ul>
                 </div>
 
-               
                 <div class="col-lg-4" id="contact">
-
                     <h6 class="fw-bold">Contact Us</h6>
 
                     <ul class="list-unstyled text-white-50">
-
                         <li>
                             <i class="bi bi-envelope me-2"></i>
                             support@medireserve.com
@@ -375,7 +456,6 @@
                             <i class="bi bi-geo-alt me-2"></i>
                             Lahore, Pakistan
                         </li>
-
                     </ul>
                 </div>
 
@@ -390,7 +470,59 @@
         </div>
     </footer>
 
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script>
+            $(function () {
+
+                let searchRequest;
+
+                $("#medicineSearch").on("input", function () {
+
+                    const query = $(this).val().trim();
+
+                    if (searchRequest) {
+                        searchRequest.abort();
+                    }
+
+                    if (query.length < 2) {
+                        $("#ajaxSearchResults").empty();
+                        return;
+                    }
+
+                    searchRequest = $.get(
+                        '@Url.Action("AjaxSearch", "Medicine")',
+                        { q: query }
+                    )
+                    .done(function (items) {
+
+                        const results = $("#ajaxSearchResults").empty();
+
+                        if (!items.length) {
+                            results.text("No matching medicines found yet.");
+                            return;
+                        }
+
+                        items.forEach(function (item) {
+
+                            const row = $("<div>")
+                                .addClass("bg-white rounded-3 shadow-sm p-2 mb-1")
+                                .text(
+                                    item.name + " — Rs. " + item.price +
+                                    " · " + item.quantity +
+                                    " available · " + item.pharmacyName
+                                );
+
+                            results.append(row);
+                        });
+                    });
+                });
+            });
+        </script>
+    }
 
 </body>
 </html>
