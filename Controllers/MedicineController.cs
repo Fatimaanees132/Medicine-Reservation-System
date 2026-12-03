@@ -30,6 +30,8 @@ public class MedicineController : Controller
     public async Task<IActionResult> Search(string? q)
     {
         ViewBag.Query = q ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(q)) HttpContext.Session.SetString("LastMedicineSearch", q.Trim());
+        ViewBag.LastSearch = HttpContext.Session.GetString("LastMedicineSearch") ?? string.Empty;
         var currentUser = await _userManager.GetUserAsync(User);
         ViewBag.DisplayName = currentUser?.FullName ?? "User";
         var pharmacies = await _userManager.GetUsersInRoleAsync("Pharmacy");
@@ -81,6 +83,7 @@ public class MedicineController : Controller
             return BadRequest(new { message = "This medicine is no longer available." });
         }
 
+        CachedMedicineRepository.InvalidateAll();
         return Ok(new { message = "Reservation request sent to the pharmacy. The requested quantity has been reserved." });
     }
 }

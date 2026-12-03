@@ -65,3 +65,15 @@ NOTES
 - Customer active and past reservation sections are populated from saved reservations.
 - Reservation timestamps are displayed in Pakistan Standard Time (UTC+5).
 - Authenticated users are redirected to their role dashboard instead of the public Home page.
+
+DELIVERABLE 4 ADDITIONS
+- Generic IRepository<T> and Repository<T> using the existing EF Core DbContext.
+- Existing Dapper medicine repository retained behind a cache decorator to preserve existing SQL behavior.
+- Reusable StatusMessage View Component (same Bootstrap alert markup).
+- ASP.NET Core Session middleware; last medicine search is stored in session.
+- SignalR reservation status notifications for customers when pharmacy changes a reservation to Ready or Completed.
+- IMemoryCache for medicine search and pharmacy inventory, with invalidation after medicine writes and reservation stock changes.
+- Azure App Service deployment preparation notes in AZURE_DEPLOYMENT.md and appsettings.Azure.json.
+
+IMPORTANT AZURE NOTE
+Azure App Service deployment itself requires the project owner's Azure subscription and credentials. The current project uses SQLite and SQLite-specific Dapper SQL; do not point it at Azure SQL without migrating those repositories and the Identity database first. See AZURE_DEPLOYMENT.md.

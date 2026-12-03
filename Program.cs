@@ -2,17 +2,24 @@ using MediReserve.Data;
 using MediReserve.Models;
 using MediReserve.Repositories;
 using MediReserve.Services;
+using MediReserve.Hubs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddMemoryCache();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options => { options.IdleTimeout = TimeSpan.FromMinutes(30); options.Cookie.HttpOnly = true; options.Cookie.IsEssential = true; });
+builder.Services.AddSignalR();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Repository pattern: interfaces are connected to Dapper implementations through DI.
-builder.Services.AddScoped<IMedicineRepository, MedicineRepository>();
+builder.Services.AddScoped<MedicineRepository>();
+builder.Services.AddScoped<IMedicineRepository>(sp => new CachedMedicineRepository(sp.GetRequiredService<MedicineRepository>(), sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>()));
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 builder.Services.AddScoped<IPharmacyRepository, PharmacyRepository>();
 builder.Services.AddHostedService<ReservationExpiryService>();
@@ -48,8 +55,11 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHub<ReservationNotificationHub>("/hubs/reservation-notifications");
 
 app.MapControllerRoute(
     name: "default",

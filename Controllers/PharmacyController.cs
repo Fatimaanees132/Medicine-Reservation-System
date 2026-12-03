@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Microsoft.AspNetCore.SignalR;
+using MediReserve.Hubs;
 
 namespace MediReserve.Controllers;
 
@@ -13,15 +15,17 @@ public class PharmacyController : Controller
     private readonly IMedicineRepository _medicineRepository;
     private readonly IReservationRepository _reservationRepository;
     private readonly UserManager<AppUser> _userManager;
+    private readonly IHubContext<ReservationNotificationHub> _notificationHub;
 
     public PharmacyController(
         IMedicineRepository medicineRepository,
         IReservationRepository reservationRepository,
-        UserManager<AppUser> userManager)
+        UserManager<AppUser> userManager, IHubContext<ReservationNotificationHub> notificationHub)
     {
         _medicineRepository = medicineRepository;
         _reservationRepository = reservationRepository;
         _userManager = userManager;
+        _notificationHub = notificationHub;
     }
 
     public async Task<IActionResult> Index()
@@ -184,6 +188,12 @@ public class PharmacyController : Controller
         }
         else
         {
+            var reservation = (await _reservationRepository.GetByPharmacyAsync(pharmacyName)).FirstOrDefault(r => r.Id == id);
+            if (reservation != null)
+            {
+                await _notificationHub.Clients.Group($"customer-{reservation.CustomerUserId}")
+                    .SendAsync("ReservationStatusChanged", new { reservationId = id, medicineName = reservation.MedicineName, status, message = status == "Ready" ? $"Your {reservation.MedicineName} reservation is ready for collection." : $"Your {reservation.MedicineName} reservation has been completed." });
+            }
             TempData["Message"] = status == "Ready"
                 ? "Reservation confirmed. The medicine is ready for collection."
                 : "Reservation marked as completed.";

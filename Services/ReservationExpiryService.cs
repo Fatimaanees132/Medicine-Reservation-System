@@ -30,6 +30,7 @@ public class ReservationExpiryService : BackgroundService
 
                 if (restored > 0)
                 {
+                    CachedMedicineRepository.InvalidateAll();
                     _logger.LogInformation(
                         "{Count} expired reservation(s) returned to stock.",
                         restored);

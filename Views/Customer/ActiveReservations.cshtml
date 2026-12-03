@@ -152,12 +152,7 @@
 
         </div>
 
-        @if (TempData["Message"] != null)
-        {
-            <div class="alert alert-info">
-                @TempData["Message"]
-            </div>
-        }
+        @await Component.InvokeAsync("StatusMessage", new { message = TempData["Message"]?.ToString() })
 
         <div class="bg-white rounded-4 shadow-sm p-3">
 
@@ -333,5 +328,16 @@
 
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.11/dist/browser/signalr.min.js"></script>
+    <script>
+        (function () {
+            if (!window.signalR) return;
+            const connection = new signalR.HubConnectionBuilder().withUrl('/hubs/reservation-notifications').withAutomaticReconnect().build();
+            connection.on('ReservationStatusChanged', function (notification) {
+                if (notification && notification.message) window.alert(notification.message);
+            });
+            connection.start().catch(function (error) { console.warn('Live reservation notifications are unavailable.', error); });
+        })();
+    </script>
 </body>
 </html>

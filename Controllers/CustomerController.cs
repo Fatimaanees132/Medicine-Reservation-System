@@ -72,6 +72,7 @@ public class CustomerController : Controller
     {
         var customerId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var cancelled = await _reservationRepository.CancelByCustomerAsync(id, customerId);
+        if (cancelled) CachedMedicineRepository.InvalidateAll();
         TempData["Message"] = cancelled
             ? "Reservation cancelled successfully. The reserved quantity has been returned to stock."
             : "This reservation can no longer be cancelled.";

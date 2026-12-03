@@ -618,5 +618,16 @@
         });
     </script>
 
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.11/dist/browser/signalr.min.js"></script>
+    <script>
+        (function () {
+            if (!window.signalR) return;
+            const connection = new signalR.HubConnectionBuilder().withUrl('/hubs/reservation-notifications').withAutomaticReconnect().build();
+            connection.on('ReservationStatusChanged', function (notification) {
+                if (notification && notification.message) window.alert(notification.message);
+            });
+            connection.start().catch(function (error) { console.warn('Live reservation notifications are unavailable.', error); });
+        })();
+    </script>
 </body>
 </html>
