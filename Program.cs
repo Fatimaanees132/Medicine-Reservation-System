@@ -3,12 +3,22 @@ using MediReserve.Models;
 using MediReserve.Repositories;
 using MediReserve.Services;
 using MediReserve.Hubs;
+using MediReserve.Middleware;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminPolicy", policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole("Admin")
+              .RequireClaim("Permission", "Platform.Manage"));
+});
 builder.Services.AddMemoryCache();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options => { options.IdleTimeout = TimeSpan.FromMinutes(30); options.Cookie.HttpOnly = true; options.Cookie.IsEssential = true; });
@@ -53,6 +63,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseMiddleware<RequestContextMiddleware>();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();
@@ -80,11 +91,55 @@ using (var scope = app.Services.CreateScope())
     }
 
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    foreach (var role in new[] { "Customer", "Pharmacy" })
+    foreach (var role in new[] { "Customer", "Pharmacy", "Admin" })
     {
         if (!await roleManager.RoleExistsAsync(role))
         {
             await roleManager.CreateAsync(new IdentityRole(role));
+        }
+    }
+
+    var adminRole = await roleManager.FindByNameAsync("Admin");
+    if (adminRole != null)
+    {
+        var permissionClaim = new Claim("Permission", "Platform.Manage");
+        var roleClaims = await roleManager.GetClaimsAsync(adminRole);
+        if (!roleClaims.Any(c => c.Type == permissionClaim.Type && c.Value == permissionClaim.Value))
+        {
+            await roleManager.AddClaimAsync(adminRole, permissionClaim);
+        }
+    }
+
+    // An administrator is created only when credentials are supplied through environment variables or secure app settings.
+    var adminEmail = builder.Configuration["AdminBootstrap:Email"];
+    var adminPassword = builder.Configuration["AdminBootstrap:Password"];
+    if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
+    {
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var adminUser = await userManager.FindByEmailAsync(adminEmail);
+        if (adminUser == null)
+        {
+            adminUser = new AppUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                FullName = builder.Configuration["AdminBootstrap:FullName"] ?? "MediReserve Administrator",
+                EmailConfirmed = true
+            };
+            var createResult = await userManager.CreateAsync(adminUser, adminPassword);
+            if (!createResult.Succeeded)
+            {
+                throw new InvalidOperationException("Admin account could not be created. Check the configured AdminBootstrap password requirements.");
+            }
+        }
+
+        if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+        {
+            var addRoleResult = await userManager.AddToRoleAsync(adminUser, "Admin");
+            if (!addRoleResult.Succeeded)
+            {
+                throw new InvalidOperationException("Admin role could not be assigned to the configured administrator.");
+            }
         }
     }
 }

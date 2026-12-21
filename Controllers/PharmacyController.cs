@@ -208,6 +208,7 @@ public class PharmacyController : Controller
     {
         var pharmacyName = User.Identity?.Name ?? "Pharmacy";
         var cancelled = await _reservationRepository.CancelByPharmacyAsync(id, pharmacyName);
+        if (cancelled) CachedMedicineRepository.InvalidateAll();
         TempData["Message"] = cancelled
             ? "Reservation cancelled. The reserved quantity has been returned to stock."
             : "This reservation can no longer be cancelled.";

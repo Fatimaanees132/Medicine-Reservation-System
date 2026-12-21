@@ -19,6 +19,7 @@ public class HomeController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
+            if (User.IsInRole("Admin")) return RedirectToAction("Index", "Admin");
             if (User.IsInRole("Pharmacy")) return RedirectToAction("Index", "Pharmacy");
             if (User.IsInRole("Customer")) return RedirectToAction("Index", "Customer");
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

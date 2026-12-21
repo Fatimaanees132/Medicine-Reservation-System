@@ -77,3 +77,17 @@ DELIVERABLE 4 ADDITIONS
 
 IMPORTANT AZURE NOTE
 Azure App Service deployment itself requires the project owner's Azure subscription and credentials. The current project uses SQLite and SQLite-specific Dapper SQL; do not point it at Azure SQL without migrating those repositories and the Identity database first. See AZURE_DEPLOYMENT.md.
+
+
+DELIVERABLE 4 IMPLEMENTATION DETAILS
+- Role-based authorization remains in place for Customer and Pharmacy controllers.
+- Admin access uses the Admin role plus the Permission=Platform.Manage claim policy.
+- The Admin Portal is available at /Admin after an administrator account has been configured.
+- To bootstrap the first admin securely, set AdminBootstrap__Email and AdminBootstrap__Password as environment variables (and optionally AdminBootstrap__FullName). Do not put a real password in source control or appsettings files.
+- The admin login entry is /Auth/Login?role=Admin. Customer and Pharmacy login options remain unchanged. Public registration cannot create Admin accounts.
+- RequestContextMiddleware adds basic security response headers, a request identifier, and request timing logs.
+- Generic repository CRUD tests are in the sibling MediReserve.Tests project. Open MediReserve.sln and run `dotnet test`.
+- Existing Dapper repositories, database schema, customer/pharmacy pages, images, prices and reservation workflows are retained.
+
+AZURE DEPLOYMENT
+- Azure deployment preparation is documented in AZURE_DEPLOYMENT.md. A real deployment still requires an Azure subscription and deployment credentials. The current data layer uses SQLite and SQLite-specific Dapper SQL; a production Azure SQL migration is not included because it would change the existing data implementation.

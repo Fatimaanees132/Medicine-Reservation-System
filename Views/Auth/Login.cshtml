@@ -222,6 +222,12 @@
                             <option value="Customer">Customer</option>
                             <option value="Pharmacy" selected>Pharmacy</option>
                         }
+                        else if (ViewBag.SelectedRole == "Admin" && ViewBag.AllowAdminLogin == true)
+                        {
+                            <option value="Admin" selected>Admin</option>
+                            <option value="Customer">Customer</option>
+                            <option value="Pharmacy">Pharmacy</option>
+                        }
                         else
                         {
                             <option value="Customer" selected>Customer</option>

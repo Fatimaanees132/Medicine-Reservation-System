@@ -20,9 +20,11 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult Login(string? role = null)
     {
-        ViewBag.SelectedRole = role == "Pharmacy" ? "Pharmacy" : "Customer";
+        ViewBag.SelectedRole = role == "Pharmacy" ? "Pharmacy" : role == "Admin" ? "Admin" : "Customer";
+        ViewBag.AllowAdminLogin = role == "Admin";
         if (User.Identity?.IsAuthenticated == true)
         {
+            if (User.IsInRole("Admin")) return RedirectToAction("Index", "Admin");
             return User.IsInRole("Pharmacy")
                 ? RedirectToAction("Index", "Pharmacy")
                 : RedirectToAction("Index", "Customer");
@@ -38,15 +40,17 @@ public class AuthController : Controller
         if (!ModelState.IsValid)
         {
             ViewBag.SelectedRole = model.Role;
+            ViewBag.AllowAdminLogin = model.Role == "Admin";
             ViewBag.Error = "Please enter a valid email and password.";
             return View(model);
         }
 
         var user = await _userManager.FindByEmailAsync(model.Email);
 
-        if (user == null || !await _userManager.IsInRoleAsync(user, model.Role))
+        if (model.Role is not ("Customer" or "Pharmacy" or "Admin") || user == null || !await _userManager.IsInRoleAsync(user, model.Role))
         {
             ViewBag.SelectedRole = model.Role;
+            ViewBag.AllowAdminLogin = model.Role == "Admin";
             ViewBag.Error = "Account not found for the selected role.";
             return View(model);
         }
@@ -60,13 +64,17 @@ public class AuthController : Controller
         if (!result.Succeeded)
         {
             ViewBag.SelectedRole = model.Role;
+            ViewBag.AllowAdminLogin = model.Role == "Admin";
             ViewBag.Error = "Invalid email or password.";
             return View(model);
         }
 
-        return model.Role == "Pharmacy"
-            ? RedirectToAction("Index", "Pharmacy")
-            : RedirectToAction("Index", "Customer");
+        return model.Role switch
+        {
+            "Admin" => RedirectToAction("Index", "Admin"),
+            "Pharmacy" => RedirectToAction("Index", "Pharmacy"),
+            _ => RedirectToAction("Index", "Customer")
+        };
     }
 
     [HttpGet]
@@ -74,6 +82,7 @@ public class AuthController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
+            if (User.IsInRole("Admin")) return RedirectToAction("Index", "Admin");
             return User.IsInRole("Pharmacy")
                 ? RedirectToAction("Index", "Pharmacy")
                 : RedirectToAction("Index", "Customer");
